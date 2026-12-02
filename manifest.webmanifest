@@ -1,0 +1,29 @@
+{
+ "name": "Budgetrip",
+ "short_name": "Budgetrip",
+ "description": "Trova il viaggio partendo dal tuo budget",
+ "lang": "it",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "background_color": "#EDF2F5",
+ "theme_color": "#1D5FD1",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
