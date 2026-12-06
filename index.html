@@ -256,7 +256,7 @@ let idx=1;
 if(q.flex===1)idx=slots[0]<=slots[1]?0:1;
 if(q.flex===2)idx=slots.indexOf(Math.min(...slots));
 const wm=q.wk==="w"?1.08:1,se=S[mi],isF=d[2]==="aereo",o=ORI[or],h=hot(d,q)[hi],tr=d[4]*(1+(se-1)*.7)*slots[idx]*(isF?o.a:o.t)*wm;
-const L=[[isF?"Volo A/R (stima non verificata)":"Treno A/R (stima)",isF?0:Math.round(q.p*tr)]];
+const L=[[isF?"Volo A/R (stima iniziale, sostituita dopo verifica)":"Treno A/R (stima)",Math.round(q.p*tr)]];
 if(or!==q.orig)L.push(["Trasferimento fino a "+or,q.p*18]);
 if(isF&&q.fare)L.push(["Bagaglio: "+FN[q.fare].toLowerCase(),q.p*F[q.fare]]);
 if(q.ins)L.push(["Assicurazione di viaggio",q.p*(isF?16:10)]);
@@ -294,14 +294,14 @@ const f1=Math.min(r.tot,q.b)/max*100,f2=over?(r.tot-q.b)/max*100:0;
 const lbl=over?`${eur(r.tot-q.b)} oltre il budget (+${((r.tot/q.b-1)*100).toFixed(1).replace(".",",")}%)`:`Usa il ${Math.round(r.tot/q.b*100)}% del budget`;
 const d=r.d,st="★".repeat(d[7]);
 return `<article class="tk compact-result">${pic(d)}<div class="main">
-<div class="top"><h3>${d[0]}</h3><span class="c">${d[1]}</span><span class="tag${over?" warn":""}">${r.isF&&!r.real?"Budget da verificare":over?"Stima oltre il budget":"Stima nel budget"}</span></div>
+<div class="top"><h3>${d[0]}</h3><span class="c">${d[1]}</span><span class="tag${over?" warn":""}">${over?"Stima oltre il budget":"Stima nel budget"}</span></div>
 <dl><dt>Viaggio</dt><dd>${d[2]==="aereo"?"Volo":"Treno"} da ${ORI[r.or].l}, circa ${dur(d[3])}${r.isF?(r.real?` <span class="tag">prezzo rilevato da confermare</span>`:` <span class="tag warn">stima</span>`):""}</dd>
 <dt>Alloggio (stima)</dt><dd>${r.h.n} <span aria-label="${r.h.s} stelle">${"★".repeat(r.h.s)}</span><a class="hl" href="${hurl(r,q)}" target="_blank" rel="sponsored noopener">Vedi hotel su Klook</a></dd>
 <dt>Date</dt><dd>${fd(r.dep)} – ${fd(r.ret)}, ${q.n} ${q.n>1?"notti":"notte"}</dd>
 </dl>${alts(r,q)}
-<div class="bar" aria-label="Copertura stimata del budget"><i style="width:${r.isF&&!r.real?0:f1}%"></i>${over?`<i class="o" style="left:${f1}%;width:${f2}%"></i>`:""}<b style="left:${bm}%"></b></div>
-<p class="bl">${r.isF&&!r.real?"Copertura del budget da calcolare":`Copertura indicativa: ${lbl}`}</p></div>
-<div class="stub"><div class="price">${r.isF&&!r.real?"Da calcolare":eur(r.tot)}</div><div class="pp">${r.isF&&!r.real?"Volo da rilevare + alloggio stimato":"Totale indicativo · da confermare"}</div><div class="pp">${r.isF&&!r.real?"Prezzo volo non ancora rilevato":eur(r.tot/q.p)+" a persona"}</div>
+<div class="bar" aria-label="Copertura stimata del budget"><i style="width:${f1}%"></i>${over?`<i class="o" style="left:${f1}%;width:${f2}%"></i>`:""}<b style="left:${bm}%"></b></div>
+<p class="bl">Copertura stimata: ${lbl}</p></div>
+<div class="stub"><div class="price">${eur(r.tot)}</div><div class="pp">Totale stimato · da confermare</div><div class="pp">${eur(r.tot/q.p)} a persona (stima)</div>
 <button type="button" class="expand-card" data-expand="${r.k}" aria-expanded="false">Mostra altri dettagli ▾</button><button class="buy" data-c="${r.k}">Prenota / verifica</button></div></article>`}
 let cur=[],Q=null,sel={},lastZ="c",filt={},selM={},searched=false;
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-expand]");if(!b)return;const card=b.closest("article.tk");if(!card)return;const expanded=card.classList.toggle("expanded");b.setAttribute("aria-expanded",String(expanded));b.textContent=expanded?"Riduci dettagli ▴":"Mostra altri dettagli ▾"});
@@ -340,8 +340,8 @@ function kiwi(r){const u="https://www.kiwi.com/deep?from="+OIATA[r.or]+"&to="+IA
 function openB(r){
 const q=Q,d=r.d;
 dlb.innerHTML=`<h3>${d[0]}, ${d[1]}</h3><p style="margin:0 0 10px;color:var(--muted)">${fd(r.dep)} – ${fd(r.ret)}, ${q.p} ${q.p>1?"persone":"persona"}</p>
-${r.L.map((x,i)=>`<div class="row"><span>${x[0]}</span><span>${r.isF&&i===0&&!r.real?"Da rilevare":eur(x[1])}</span></div>`).join("")}
-<div class="row t"><span>${r.isF&&!r.real?"Totale da calcolare":"Totale indicativo (da confermare)"}</span><span>${r.isF&&!r.real?"In attesa del volo":eur(r.tot)}</span></div>
+${r.L.map((x,i)=>`<div class="row"><span>${x[0]}</span><span>${eur(x[1])}</span></div>`).join("")}
+<div class="row t"><span>Totale stimato (da confermare)</span><span>${eur(r.tot)}</span></div>
 <p style="color:var(--muted);font-size:.88rem">Gli alloggi sono stime. ${r.isF?"Il volo deve essere verificato sul sito del venditore, inclusi bagagli e totale passeggeri. ":""}${KID[d[0]]?"Gli hotel si aprono su Klook con date e persone già compilate.":"Gli hotel si aprono su Klook, dove per ora devi inserire di nuovo le date."}${r.isF?"":" Il biglietto del treno va prenotato a parte, presso l’operatore ferroviario."}${q.strut==="h"?" Su Klook, tra i filtri, scegli “Hotel” come tipo di struttura per nascondere ostelli e dormitori.":""}</p>
 <div class="acts" style="flex-direction:column">${r.isF?`<button type="button" class="go" id="verifyFlight" style="cursor:pointer">Verifica voli e prenotazione</button><div id="liveFlightResult" aria-live="polite" style="font-size:.88rem"></div>`:""}<a class="go" href="${hurl(r,q)}" target="_blank" rel="sponsored noopener">${r.isF?"2. ":""}Scegli l’hotel su Klook</a><button type="button" id="x">Chiudi</button></div>`;
 $("x").onclick=()=>dlg.close();dlg.showModal();
