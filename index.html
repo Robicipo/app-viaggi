@@ -114,6 +114,16 @@ dialog::backdrop{background:rgba(8,16,28,.6)}
  .fgrid .gobtn{grid-column:1/-1}
 }
 @media(max-width:390px){.hx h1{font-size:clamp(1.72rem,7.6vw,2.05rem)}.hx .sub{font-size:1.02rem}.fgrid{grid-template-columns:1fr}}
+
+/* FIX: hero images always above illustrated SVG fallback */
+.hbg{isolation:isolate;background:#14366c}
+.hbg .art{z-index:0}
+.hbg img.sl{z-index:1;display:block;visibility:visible;object-fit:cover;opacity:0;animation:budgetripPhotos 28s linear infinite;animation-delay:calc(var(--i) * -7s);transform:none}
+.hbg img.sl:nth-of-type(even){animation-name:budgetripPhotos}
+.hbg::after{z-index:2;pointer-events:none}
+@keyframes budgetripPhotos{0%,22%{opacity:1}25%,97%{opacity:0}100%{opacity:1}}
+@media(max-width:760px){.hbg img.sl{object-position:65% center}}
+@media(prefers-reduced-motion:reduce){.hbg img.sl{animation:none!important;opacity:0}.hbg img.sl:first-of-type{opacity:1}}
 </style>
 </head>
 <body>
