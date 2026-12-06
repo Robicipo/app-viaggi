@@ -81,7 +81,7 @@ dialog::backdrop{background:rgba(8,16,28,.6)}
 .ext{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.ext summary{cursor:pointer;font-weight:600}.g{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:12px;font-size:.95rem}.g b{min-width:52px}.g label{display:flex;align-items:center;gap:6px}.g select{font:500 .95rem Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 9px}.g input{width:18px;height:18px;accent-color:var(--accent)}.hint{color:var(--muted);font-size:.85rem;margin:10px 0 0}dd.mu{color:var(--muted);font-size:.88rem}.alts{display:flex;flex-direction:column;gap:6px;margin-top:12px}.alt{font:500 .9rem Figtree,sans-serif;text-align:left;background:var(--bg);color:var(--ink);border:1px dashed var(--accent);border-radius:10px;padding:8px 10px;cursor:pointer;min-height:40px}.alt.near{border-style:solid;background:var(--okbg);color:var(--ok)}a.hl{color:var(--accent);font-weight:600;margin-left:6px}
 .hx{position:relative;overflow:hidden;color:#fff;padding:18px 18px 40px}.hbg{position:absolute;inset:0}.hbg .art,.hbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hin{position:relative;max-width:1040px;margin:0 auto}
 .logo{display:flex;align-items:center;gap:10px;font:800 1.55rem Bricolage Grotesque,sans-serif;letter-spacing:-.02em}.logo em{font-style:normal;color:var(--stub)}
-.hx h1{font:800 clamp(1.9rem,5vw,3.2rem)/1.08 Bricolage Grotesque,sans-serif;letter-spacing:-.03em;margin:34px 0 8px;max-width:none;white-space:nowrap;font-size:clamp(1.05rem,3.15vw,2.65rem);text-shadow:0 2px 14px rgba(0,20,60,.35)}.sub{margin:0 0 22px;font-size:1.05rem;max-width:none;white-space:nowrap;font-size:clamp(.58rem,1.55vw,1.05rem);text-shadow:0 1px 8px rgba(0,20,60,.4)}
+.hx h1{font:800 clamp(1.9rem,5vw,3.2rem)/1.08 Bricolage Grotesque,sans-serif;letter-spacing:-.03em;margin:34px 0 8px;max-width:14em;text-shadow:0 2px 14px rgba(0,20,60,.35)}.sub{margin:0 0 22px;font-size:1.05rem;max-width:34em;text-shadow:0 1px 8px rgba(0,20,60,.4)}
 .card{background:var(--surface);color:var(--ink);border-radius:20px;padding:18px;box-shadow:0 14px 40px rgba(0,25,70,.3)}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
 .f{display:flex;flex-direction:column;gap:5px;font-size:.78rem;font-weight:600;color:var(--muted)}.f input,.f select{width:100%;font:500 1.05rem Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:48px}.f input:focus,.f select:focus{border-color:var(--accent)}.tw{display:block}
@@ -96,6 +96,24 @@ dialog::backdrop{background:rgba(8,16,28,.6)}
 @keyframes sla{0%{opacity:0;transform:scale(1.1) translateX(-3%)}4%{opacity:1}25%{opacity:1}29%{opacity:0;transform:scale(1.1) translateX(3%)}100%{opacity:0;transform:scale(1.1) translateX(3%)}}
 @keyframes slb{0%{opacity:0;transform:scale(1.1) translateX(3%)}4%{opacity:1}25%{opacity:1}29%{opacity:0;transform:scale(1.1) translateX(-3%)}100%{opacity:0;transform:scale(1.1) translateX(-3%)}}
 @media(prefers-reduced-motion:reduce){.hbg .sl{animation:none}.hbg .sl:first-of-type{opacity:1;transform:none}}
+
+/* Budgetrip hero: desktop and app/mobile layout */
+.hx h1{font-size:clamp(2.35rem,4.6vw,3.55rem);line-height:1.09;max-width:none;margin-top:36px;text-wrap:balance;overflow-wrap:normal}
+.hx .sub{font-size:clamp(1.13rem,1.85vw,1.36rem);line-height:1.42;max-width:62rem;margin-bottom:24px;text-wrap:pretty}
+.hbg .sl{object-fit:cover;object-position:58% 48%}
+@media(min-width:1100px){.hx h1{white-space:nowrap;font-size:clamp(2.2rem,3.5vw,3.15rem)}}
+@media(max-width:760px){
+ .hx{padding:16px 14px 28px}
+ .hin{width:100%}
+ .hx h1{font-size:clamp(1.85rem,7.1vw,2.85rem);white-space:normal;max-width:18ch;line-height:1.08;margin:25px 0 12px}
+ .hx .sub{font-size:clamp(1.04rem,4.2vw,1.28rem);line-height:1.43;max-width:34ch;margin-bottom:20px}
+ .hbg .sl{object-fit:cover;object-position:66% center;transform-origin:65% 50%}
+ .hbg::after{background:linear-gradient(180deg,rgba(6,24,60,.72),rgba(6,24,60,.4) 46%,rgba(6,24,60,.68))}
+ .card{padding:14px;border-radius:16px}
+ .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .fgrid .gobtn{grid-column:1/-1}
+}
+@media(max-width:390px){.hx h1{font-size:clamp(1.72rem,7.6vw,2.05rem)}.hx .sub{font-size:1.02rem}.fgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -105,15 +123,15 @@ dialog::backdrop{background:rgba(8,16,28,.6)}
 <p class="sub">Il mondo è pieno di posti che non hai ancora scoperto. Scegli il tuo budget e trova il tuo prossimo viaggio, volo e soggiorno inclusi.</p>
 <div class="card"><div class="fgrid">
 <label class="f">Quanto vuoi spendere?<input id="budget" type="number" inputmode="numeric" placeholder="es. 500" min="50" max="20000"></label>
-<label class="f" >Dove vuoi dormire?<select id="strut"><option value="h" selected>Solo hotel</option><option value="a">Anche ostelli</option></select></label>
-<label class="f" >Viaggiatori<input id="pers" type="number" inputmode="numeric" placeholder="es. 2" min="1" max="8"></label>
-<label class="f np" >Quante notti?<input id="notti" type="number" inputmode="numeric" placeholder="es. 3" min="1" max="14"></label>
-<label class="f" >Da dove parti?<select id="orig"></select></label>
+<label class="f">Dove vuoi dormire?<select id="strut"><option value="h" selected>Solo hotel</option><option value="b">Hotel e B&B</option><option value="a">Hotel, B&B e ostelli</option></select></label>
+<label class="f">Viaggiatori<input id="pers" type="number" inputmode="numeric" placeholder="es. 2" min="1" max="8"></label>
+<label class="f np">Quante notti?<input id="notti" type="number" inputmode="numeric" placeholder="es. 3" min="1" max="14"></label>
+<label class="f">Da dove parti?<select id="orig"></select></label>
 <div class="f np"><span>Quando vuoi partire?</span><details class="mbox"><summary id="msum">Scegli i mesi</summary><div class="mgrid" id="mese"></div></details></div>
-<label class="f" >Hai già delle date?<select id="wk"><option value="" disabled selected>scegli</option><option value="w">Includi sabato e domenica</option><option value="f">Date libere</option><option value="p">Date precise</option></select></label>
+<label class="f">Hai già delle date?<select id="wk"><option value="" disabled selected>scegli</option><option value="w">Includi sabato e domenica</option><option value="f">Date libere</option><option value="p">Date precise</option></select></label>
 <label class="f pp" hidden>Dal<input id="dal" type="date"></label>
 <label class="f pp" hidden>Al<input id="al" type="date"></label>
-<label class="f" >Budget flessibile<span class="tw"><select id="tol" aria-label="Scostamento dal budget">
+<label class="f">Posso spendere in più<span class="tw"><select id="tol" aria-label="Scostamento dal budget">
 <option value="0">0%</option><option value="5">5%</option><option value="10" selected>10%</option><option value="15">15%</option><option value="20">20%</option><option value="30">30%</option>
 </select></span></label>
 <button id="go" class="gobtn" type="button">Scopri i tuoi viaggi ✈️</button>
@@ -196,7 +214,7 @@ function pre(){if($("wk").value==="p"){const a=$("dal").value,b=$("al").value;if
 Object.keys(ORI).forEach(k=>{const o=document.createElement("option");o.value=o.textContent=k;$("orig").appendChild(o)});
 const val=(el,a,b)=>{const v=parseInt(el.value);return v>=a?Math.min(b,v):0};
 function params(){return{b:val($("budget"),50,20000),p:val($("pers"),1,8),...pre(),tol:+$("tol").value,mezzo:$("mezzo").value,flex:+$("flex").value,ord:$("ord").value,orig:$("orig").value,strut:$("strut").value,wk:$("wk").value,near:$("near").checked,zona:$("zona").value,fare:+$("fare").value,ins:$("ins").checked,chg:$("chg").checked,bf:$("bf").checked,cx:$("cx").checked,tf:$("tf").checked}}
-function hot(d,q){const v=[{n:"Hotel 3 stelle in centro",s:3,m:1},{n:"Hotel 3 stelle fuori centro",s:3,m:.72},{n:"Hotel 4 stelle in centro",s:4,m:1.5}],h={n:"Ostello o camera condivisa",s:0,m:.35},l=q.zona==="c"?[v[0],v[2]]:[v[1],v[0],v[2]];return q.strut==="a"?[h,...l]:l}
+function hot(d,q){const v=[{n:"Hotel 3 stelle in centro",s:3,m:1},{n:"Hotel 3 stelle fuori centro",s:3,m:.72},{n:"Hotel 4 stelle in centro",s:4,m:1.5}],h={n:"Ostello o camera condivisa",s:0,m:.35},bb={n:"B&B (stima)",s:2,m:.85},l=q.zona==="c"?[v[0],v[2]]:[v[1],v[0],v[2]];return q.strut==="a"?[h,bb,...l]:q.strut==="b"?[bb,...l]:l}
 function calc(d,q,hi=0,or=q.orig){
 const md=new Date(now.getFullYear(),now.getMonth()+q.m,1),mi=md.getMonth();
 const slots=[0,1,2,3].map(i=>1+((hs(d[0]+mi+i)%11)-5)/100);
@@ -204,7 +222,7 @@ let idx=1;
 if(q.flex===1)idx=slots[0]<=slots[1]?0:1;
 if(q.flex===2)idx=slots.indexOf(Math.min(...slots));
 const wm=q.wk==="w"?1.08:1,se=S[mi],isF=d[2]==="aereo",o=ORI[or],h=hot(d,q)[hi],tr=d[4]*(1+(se-1)*.7)*slots[idx]*(isF?o.a:o.t)*wm;
-const L=[[isF?"Volo andata e ritorno":"Treno andata e ritorno (stima non verificata)",Math.round(q.p*tr)]];
+const L=[[isF?"Volo andata e ritorno":"Treno andata e ritorno",Math.round(q.p*tr)]];
 if(or!==q.orig)L.push(["Trasferimento fino a "+or,q.p*18]);
 if(isF&&q.fare)L.push(["Bagaglio: "+FN[q.fare].toLowerCase(),q.p*F[q.fare]]);
 if(q.ins)L.push(["Assicurazione di viaggio",q.p*(isF?16:10)]);
@@ -214,7 +232,7 @@ if(q.bf)L.push(["Colazione",q.p*q.n*9]);
 if(q.tf)L.push(["Transfer andata e ritorno",q.p*12]);
 const dep=new Date(md);const wd=q.wk==="w"?(q.n===1?6:5):2;while(dep.getDay()!==wd)dep.setDate(dep.getDate()+1);dep.setDate(dep.getDate()+7*idx);
 const ret=new Date(dep);ret.setDate(ret.getDate()+q.n);if(q.d1){dep.setTime(q.d1.getTime());ret.setTime(q.d2.getTime())}
-const fk=isF?OIATA[or]+"|"+IATA[d[0]]+"|"+iso(dep)+"|"+iso(ret):null,rp=fk&&RP[fk];if(fk&&reg&&!(fk in RP))NEED[fk]=1;let real=null;if(rp&&rp.trovato){L[0]=[L[0][0]+" (prezzo recente)",Math.round(q.p*rp.prezzo)];real=rp.tipo}
+const fk=isF?OIATA[or]+"|"+IATA[d[0]]+"|"+iso(dep)+"|"+iso(ret):null,rp=fk&&RP[fk];if(fk&&reg&&!(fk in RP))NEED[fk]=1;let real=null;if(rp&&rp.trovato){L[0]=[L[0][0]+" (prezzo rilevato, non confermato)",Math.round(q.p*rp.prezzo)];real=rp.tipo}
 return{d,L,isF,real,h,hi,or,hl:hot(d,q),tot:L.reduce((a,x)=>a+x[1],0),dep,ret}}
 const fd=x=>x.toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"});
 function inc(r,q){const a=[];
@@ -243,14 +261,14 @@ const lbl=over?`${eur(r.tot-q.b)} oltre il budget (+${((r.tot/q.b-1)*100).toFixe
 const d=r.d,st="★".repeat(d[7]);
 return `<article class="tk">${pic(d)}<div class="main">
 <div class="top"><h3>${d[0]}</h3><span class="c">${d[1]}</span><span class="tag${over?" warn":""}">${over?"Poco oltre il budget":"Nel budget"}</span></div>
-<dl><dt>Viaggio</dt><dd>${d[2]==="aereo"?"Volo":"Treno"} da ${ORI[r.or].l}, circa ${dur(d[3])}${r.isF?(r.real?` <span class="tag">prezzo recente</span>`:` <span class="tag warn">stima</span>`):""}</dd>
+<dl><dt>Viaggio</dt><dd>${d[2]==="aereo"?"Volo":"Treno"} da ${ORI[r.or].l}, circa ${dur(d[3])}${r.isF?(r.real?` <span class="tag">prezzo rilevato</span>`:` <span class="tag warn">stima</span>`):""}</dd>
 <dt>Hotel</dt><dd>${r.h.n} <span aria-label="${r.h.s} stelle">${"★".repeat(r.h.s)}</span><a class="hl" href="${hurl(r,q)}" target="_blank" rel="sponsored noopener">Vedi hotel su Klook</a></dd>
 <dt>Date</dt><dd>${fd(r.dep)} – ${fd(r.ret)}, ${q.n} ${q.n>1?"notti":"notte"}</dd>
 <dt>Incluso</dt><dd>${inc(r,q)}</dd><dt>A parte</dt><dd class="mu">${non(r,q)}</dd></dl>${alts(r,q)}
 <div class="bar"><i style="width:${f1}%"></i>${over?`<i class="o" style="left:${f1}%;width:${f2}%"></i>`:""}<b style="left:${bm}%"></b></div>
 <p class="bl">${lbl}</p></div>
 <div class="stub"><div class="price">${eur(r.tot)}</div><div class="pp">${eur(r.tot/q.p)} a persona</div>
-<button class="buy" data-c="${r.k}">Prenota ora</button></div></article>`}
+<button class="buy" data-c="${r.k}">Dettagli e verifica</button></div></article>`}
 let cur=[],Q=null,sel={},lastZ="c",filt={},selM={},searched=false;
 function render(){
 const q=Q=params();const zk=q.zona+q.strut;if(zk!==lastZ){sel={};lastZ=zk}
@@ -282,21 +300,31 @@ async function fetchReal(){const ks=Object.keys(NEED).filter(k=>!(k in RP));if(!
 const IATA={Lisbona:"LIS",Porto:"OPO",Barcellona:"BCN",Valencia:"VLC",Madrid:"MAD",Siviglia:"SVQ",Budapest:"BUD",Praga:"PRG",Vienna:"VIE",Berlino:"BER",Atene:"ATH",Marrakech:"RAK",Bruxelles:"BRU",Amsterdam:"AMS",Londra:"LON",Edimburgo:"EDI",Copenaghen:"CPH",Stoccolma:"STO",Istanbul:"IST",Dubai:"DXB",Bangkok:"BKK",Tokyo:"TYO","New York":"NYC","Monaco di Baviera":"MUC",Parigi:"PAR",Napoli:"NAP",Roma:"ROM",Milano:"MIL",Venezia:"VCE"};
 const OIATA={Milano:"MIL",Bergamo:"BGY",Torino:"TRN",Bologna:"BLQ",Venezia:"VCE",Roma:"ROM",Napoli:"NAP"};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const FLIGHT_AIRPORT={Roma:"FCO",Milano:"MXP",Bergamo:"BGY",Torino:"TRN",Bologna:"BLQ",Venezia:"VCE",Napoli:"NAP",Lisbona:"LIS",Porto:"OPO",Barcellona:"BCN",Valencia:"VLC",Madrid:"MAD",Siviglia:"SVQ",Budapest:"BUD",Praga:"PRG",Vienna:"VIE",Berlino:"BER",Atene:"ATH",Marrakech:"RAK",Bruxelles:"BRU",Amsterdam:"AMS",Londra:"LHR",Edimburgo:"EDI",Copenaghen:"CPH",Stoccolma:"ARN",Istanbul:"IST",Dubai:"DXB",Bangkok:"BKK",Tokyo:"HND","New York":"JFK","Monaco di Baviera":"MUC",Parigi:"CDG"};
 function kiwi(r){const u="https://www.kiwi.com/deep?from="+OIATA[r.or]+"&to="+IATA[r.d[0]]+"&departure="+iso(r.dep)+"&return="+iso(r.ret);return "https://c111.travelpayouts.com/click?shmarker=815572.volo&promo_id=3791&source_type=customlink&type=click&custom_url="+encodeURIComponent(u)}
-// Link di ricerca: il sito esterno puo ignorare i parametri non documentati.
-function railSearch(r,q,provider){
- const base=provider==='trainline'?'https://www.thetrainline.com/it':'https://www.trenitalia.com/it.html';
- const params=new URLSearchParams({origin:r.or,destination:r.d[0],outwardDate:iso(r.dep),returnDate:iso(r.ret),adults:String(q.p),journeySearchType:'return'});
- return base+'?'+params.toString();
-}
 function openB(r){
 const q=Q,d=r.d;
 dlb.innerHTML=`<h3>${d[0]}, ${d[1]}</h3><p style="margin:0 0 10px;color:var(--muted)">${fd(r.dep)} – ${fd(r.ret)}, ${q.p} ${q.p>1?"persone":"persona"}</p>
 ${r.L.map(x=>`<div class="row"><span>${x[0]}</span><span>${eur(x[1])}</span></div>`).join("")}
-<div class="row t"><span>Totale indicativo</span><span>${eur(r.tot)}</span></div>
-<p style="color:var(--muted);font-size:.88rem">I prezzi mostrati sono indicativi e non costituiscono tariffe prenotabili. ${r.isF?(r.real?"Il prezzo del volo è l’ultimo trovato dalle ricerche recenti e può differire da quello che vedrai su Kiwi.com. ":"")+"Il volo si apre su Kiwi.com con città e date già compilate. ":""}${KID[d[0]]?"Gli hotel si aprono su Klook con date e persone già compilate.":"Gli hotel si aprono su Klook, dove per ora devi inserire di nuovo le date."}${r.isF?"":" Per il treno trovi i collegamenti ai portali ferroviari: verifica che città, date e passeggeri siano stati recepiti prima di acquistare, perché i portali potrebbero non supportare la precompilazione tramite link."}${q.strut==="h"?" Su Klook, tra i filtri, scegli “Hotel” come tipo di struttura per nascondere ostelli e dormitori.":""}</p>
-<div class="acts" style="flex-direction:column">${r.isF?`<a class="go" href="${kiwi(r)}" target="_blank" rel="sponsored noopener">1. Cerca il volo su Kiwi.com</a>`:""}${!r.isF?`<a class="go" href="${railSearch(r,q,'trainline')}" target="_blank" rel="noopener">1. Cerca il treno su Trainline</a><a class="go" href="${railSearch(r,q,'trenitalia')}" target="_blank" rel="noopener">Alternativa: Trenitalia</a><p style="font-size:.82rem;color:var(--muted);margin:0">Date e passeggeri potrebbero NON essere trasferiti automaticamente. Ricerca richiesta: ${r.or} → ${d[0]}, ${iso(r.dep)} / ${iso(r.ret)}, ${q.p} passeggeri. Controlla i dati sul sito ferroviario prima di prenotare.</p>`:''}<a class="go" href="${hurl(r,q)}" target="_blank" rel="sponsored noopener">2. Scegli l’hotel su Klook</a><button type="button" id="x">Chiudi</button></div>`;
-$("x").onclick=()=>dlg.close();dlg.showModal()}
+<div class="row t"><span>Totale stimato (non verificato)</span><span>${eur(r.tot)}</span></div>
+<p style="color:var(--muted);font-size:.88rem">Sono stime. ${r.isF?(r.real?"Il prezzo del volo è l’ultimo trovato dalle ricerche recenti e può differire da quello che vedrai su Kiwi.com. ":"")+"Il volo si apre su Kiwi.com con città e date già compilate. ":""}${KID[d[0]]?"Gli hotel si aprono su Klook con date e persone già compilate.":"Gli hotel si aprono su Klook, dove per ora devi inserire di nuovo le date."}${r.isF?"":" Il biglietto del treno va prenotato a parte, presso l’operatore ferroviario."}${q.strut==="h"?" Su Klook, tra i filtri, scegli “Hotel” come tipo di struttura per nascondere ostelli e dormitori.":""}</p>
+<div class="acts" style="flex-direction:column">${r.isF?`<button type="button" class="go" id="verifyFlight" style="cursor:pointer">Verifica voli e prenotazione</button><div id="liveFlightResult" aria-live="polite" style="font-size:.88rem"></div>`:""}<a class="go" href="${hurl(r,q)}" target="_blank" rel="sponsored noopener">${r.isF?"2. ":""}Scegli l’hotel su Klook</a><button type="button" id="x">Chiudi</button></div>`;
+$("x").onclick=()=>dlg.close();dlg.showModal();
+if(r.isF){const b=$("verifyFlight"),box=$("liveFlightResult");b.onclick=async()=>{
+ const orig=FLIGHT_AIRPORT[r.or],dest=FLIGHT_AIRPORT[r.d[0]];
+ if(!orig||!dest){box.textContent="Aeroporto non configurato per questa tratta. Nessun prezzo verificato.";return}
+ b.disabled=true;box.textContent="Ricerca delle offerte per le date selezionate…";
+ const request={origine:orig,destinazione:dest,andata:iso(r.dep),ritorno:iso(r.ret),persone:q.p};
+ try{const response=await fetch("/api/serpapi-voli",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});const data=await response.json();if(!response.ok)throw Error(data.details||data.error||"Errore API");box.replaceChildren();if(!data.trovato){box.textContent="Nessuna offerta rilevata per questa ricerca.";return}
+ const info=document.createElement("p");info.textContent="Prezzo rilevato: tariffa recuperata da Google Flights, da confermare sul sito del venditore. Il totale per tutti i passeggeri resta da verificare.";box.appendChild(info);
+ const offers=data.offerte.filter(o=>o.booking_token).slice(0,3);
+ for(const offer of offers){const row=document.createElement("div");row.style.margin="12px 0";const label=document.createElement("span");label.textContent=offer.prezzoMostrato+"  EUR · Prezzo rilevato: tariffa recuperata da Google Flights, da confermare sul sito del venditore · ";row.appendChild(label);const check=document.createElement("button");check.type="button";check.textContent="Verifica prenotazione";row.appendChild(check);const details=document.createElement("div");row.appendChild(details);box.appendChild(row);
+ check.onclick=async()=>{check.disabled=true;details.textContent="Verifica in corso…";try{const resp=await fetch("/api/serpapi-prenotazione",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...request,booking_token:offer.booking_token})});const j=await resp.json();if(!resp.ok)throw Error(j.details||j.error||"Errore");details.replaceChildren();if(!j.opzioni?.length){details.textContent="Nessuna opzione disponibile";return}
+ j.opzioni.slice(0,5).forEach((o,i)=>{const line=document.createElement("div");line.textContent=o.fornitore+" · Prezzo rilevato: "+(o.prezzo??"non disponibile")+" "+(o.valuta||"")+" (da confermare sul sito del venditore) ";if(o.linkDiretto){const a=document.createElement("a");a.href=o.linkDiretto;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Apri offerta";line.appendChild(a)}else if(o.richiedeInvioPOST){const form=document.createElement("form");form.method="POST";form.action="/api/serpapi-trasferimento";form.target="_blank";Object.entries({...request,booking_token:offer.booking_token,option_index:i}).forEach(([k,v])=>{const inp=document.createElement("input");inp.type="hidden";inp.name=k;inp.value=String(v);form.appendChild(inp)});const go=document.createElement("button");go.type="submit";go.textContent="Continua alla prenotazione";form.appendChild(go);line.appendChild(form)}details.appendChild(line)})}catch(e){details.textContent="Verifica non riuscita: "+e.message}finally{check.disabled=false}};
+ }
+ }catch(e){box.textContent="Ricerca non riuscita: "+e.message}finally{b.disabled=false}
+ };}
+}
 render();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
