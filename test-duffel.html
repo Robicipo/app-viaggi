@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budgetrip - Test voli Duffel</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  padding: 25px;
+  color: #1e293b;
+}
+.container {
+  max-width: 550px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+}
+h1 { color: #2563eb; }
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+input, button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 5px;
+  box-sizing: border-box;
+  border-radius: 8px;
+}
+input { border: 1px solid #cbd5e1; }
+button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  margin-top: 25px;
+  cursor: pointer;
+}
+button:disabled { opacity: .6; }
+.result {
+  margin-top: 20px;
+  padding: 15px;
+  background: #eff6ff;
+  border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>✈️ Budgetrip</h1>
+<h2>Test ricerca voli Duffel</h2>
+
+<p>Inserisci i dati per verificare la connessione con Duffel.</p>
+
+<form id="flightForm">
+
+<label>Partenza (codice aeroporto)</label>
+<input id="origine" value="FCO" maxlength="3" required>
+
+<label>Destinazione (codice aeroporto)</label>
+<input id="destinazione" value="CDG" maxlength="3" required>
+
+<label>Data andata</label>
+<input type="date" id="andata" required>
+
+<label>Data ritorno</label>
+<input type="date" id="ritorno" required>
+
+<label>Numero passeggeri</label>
+<input type="number" id="persone" value="2" min="1" max="9" required>
+
+<button id="cerca" type="submit">🔎 Cerca voli</button>
+
+</form>
+
+<div id="risultato" class="result" role="status" aria-live="polite">
+In attesa della ricerca.
+</div>
+
+</div>
+
+<script>
+const form = document.getElementById("flightForm");
+const risultato = document.getElementById("risultato");
+const pulsante = document.getElementById("cerca");
+
+const euro = new Intl.NumberFormat("it-IT", {
+  style: "currency",
+  currency: "EUR"
+});
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const origine = document.getElementById("origine").value.trim().toUpperCase();
+  const destinazione = document.getElementById("destinazione").value.trim().toUpperCase();
+  const andata = document.getElementById("andata").value;
+  const ritorno = document.getElementById("ritorno").value;
+  const persone = Number(document.getElementById("persone").value);
+
+  if (
+    !/^[A-Z]{3}$/.test(origine) ||
+    !/^[A-Z]{3}$/.test(destinazione) ||
+    origine === destinazione ||
+    !andata ||
+    !ritorno ||
+    andata < new Date().toISOString().slice(0,10) ||
+    ritorno <= andata ||
+    !Number.isInteger(persone) ||
+    persone < 1 ||
+    persone > 9
+  ) {
+    risultato.textContent = "Controlla aeroporti, date e passeggeri.";
+    return;
+  }
+
+  risultato.textContent = "Ricerca in corso...";
+  pulsante.disabled = true;
+
+  try {
+    const risposta = await fetch("/api/duffel", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        origine,
+        destinazione,
+        andata,
+        ritorno,
+        persone
+      })
+    });
+
+    const dati = await risposta.json();
+
+    risultato.replaceChildren();
+
+    if (!risposta.ok) {
+      risultato.textContent =
+        "Errore: " +
+        (dati.details?.join("; ") || dati.error || "Richiesta non riuscita");
+      return;
+    }
+
+    if (!dati.trovato || !dati.offerte?.length) {
+      risultato.textContent = "Nessun volo trovato per questa ricerca.";
+      return;
+    }
+
+    const titolo = document.createElement("h3");
+    titolo.textContent = "Offerte trovate (ambiente di test)";
+    risultato.appendChild(titolo);
+
+    dati.offerte.forEach(offerta => {
+      const paragrafo = document.createElement("p");
+      const prezzo = offerta.valuta === "EUR"
+        ? euro.format(offerta.prezzo)
+        : `${offerta.prezzo} ${offerta.valuta}`;
+
+      paragrafo.textContent =
+        `${offerta.compagnia || "Compagnia non indicata"}: ${prezzo}`;
+      risultato.appendChild(paragrafo);
+    });
+
+    const nota = document.createElement("small");
+    nota.textContent =
+      "I prezzi di test non rappresentano offerte realmente acquistabili.";
+    risultato.appendChild(nota);
+
+  } catch (errore) {
+    risultato.textContent =
+      "Errore di collegamento. Controlla il deployment e riprova.";
+  } finally {
+    pulsante.disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
