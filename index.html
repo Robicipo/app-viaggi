@@ -128,9 +128,6 @@ dialog::backdrop{background:rgba(8,16,28,.6)}
 /* Original Budgetrip cards, compact until the user expands them. */
 .tk.compact-result{min-height:155px;align-items:stretch}
 .tk.compact-result .main{padding-top:14px;padding-bottom:12px}
-.tk.compact-result:not(.expanded) .main dl,
-.tk.compact-result:not(.expanded) .main .bar,
-.tk.compact-result:not(.expanded) .main .bl,
 .tk.compact-result:not(.expanded) .main .alts{display:none!important}
 .tk.compact-result .top{margin-bottom:4px}
 .tk.compact-result .stub{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px}
@@ -142,6 +139,15 @@ dialog::backdrop{background:rgba(8,16,28,.6)}
 .tk.compact-result:not(.expanded) .main{align-self:center}
 .tk.compact-result.expanded .main dl{display:grid}
 @media(max-width:640px){.tk.compact-result .stub button{font-size:.86rem}.tk.compact-result .main{padding:12px}.tk.compact-result .stub{padding:12px}}
+
+/* Reliable hero: first image is visible immediately, JS cycles the others. */
+.hbg{isolation:isolate;background:#173866!important}
+.hbg .art{z-index:0!important}
+.hbg img.sl{z-index:1!important;display:block!important;visibility:visible!important;animation:none!important;transform:none!important;opacity:0!important;transition:opacity 1s ease!important;object-fit:cover}
+.hbg img.sl.hero-active{opacity:1!important}
+.hbg::after{z-index:2!important;pointer-events:none}
+@media(max-width:760px){.hbg img.sl{object-position:65% center}}
+@media(prefers-reduced-motion:reduce){.hbg img.sl{transition:none!important}}
 </style>
 </head>
 <body>
@@ -198,10 +204,10 @@ const D=[
 ["Praga", "Cechia", "aereo", 90, 60, 28, "", 3, 0],
 ["Vienna", "Austria", "aereo", 80, 80, 40, "", 3, 0],
 ["Berlino", "Germania", "aereo", 105, 65, 36, "", 3, 0],
-["Monaco di Baviera", "Germania", "treno", 450, 70, 45, "", 3, 0],
+["Monaco di Baviera", "Germania", "aereo", 450, 70, 45, "", 3, 0],
 ["Atene", "Grecia", "aereo", 140, 95, 33, "", 3, 0],
 ["Marrakech", "Marocco", "aereo", 210, 110, 24, "", 3, 0],
-["Parigi", "Francia", "treno", 420, 95, 55, "", 3, 0],
+["Parigi", "Francia", "aereo", 420, 95, 55, "", 3, 0],
 ["Napoli", "Italia", "treno", 285, 60, 34, "", 3, 0],
 ["Roma", "Italia", "treno", 190, 45, 40, "", 3, 0],
 ["Milano", "Italia", "treno", 200, 90, 52, "", 3, 0],
@@ -250,7 +256,7 @@ let idx=1;
 if(q.flex===1)idx=slots[0]<=slots[1]?0:1;
 if(q.flex===2)idx=slots.indexOf(Math.min(...slots));
 const wm=q.wk==="w"?1.08:1,se=S[mi],isF=d[2]==="aereo",o=ORI[or],h=hot(d,q)[hi],tr=d[4]*(1+(se-1)*.7)*slots[idx]*(isF?o.a:o.t)*wm;
-const L=[[isF?"Volo A/R (stima non verificata)":"Treno A/R (stima non verificata)",Math.round(q.p*tr)]];
+const L=[[isF?"Volo A/R · tariffa da verificare":"Treno A/R (stima)",isF?0:Math.round(q.p*tr)]];
 if(or!==q.orig)L.push(["Trasferimento fino a "+or,q.p*18]);
 if(isF&&q.fare)L.push(["Bagaglio: "+FN[q.fare].toLowerCase(),q.p*F[q.fare]]);
 if(q.ins)L.push(["Assicurazione di viaggio",q.p*(isF?16:10)]);
@@ -260,7 +266,7 @@ if(q.bf)L.push(["Colazione",q.p*q.n*9]);
 if(q.tf)L.push(["Transfer andata e ritorno",q.p*12]);
 const dep=new Date(md);const wd=q.wk==="w"?(q.n===1?6:5):2;while(dep.getDay()!==wd)dep.setDate(dep.getDate()+1);dep.setDate(dep.getDate()+7*idx);
 const ret=new Date(dep);ret.setDate(ret.getDate()+q.n);if(q.d1){dep.setTime(q.d1.getTime());ret.setTime(q.d2.getTime())}
-const fk=isF?OIATA[or]+"|"+IATA[d[0]]+"|"+iso(dep)+"|"+iso(ret):null,rp=fk&&RP[fk];if(fk&&reg&&!(fk in RP))NEED[fk]=1;let real=null;if(rp&&rp.trovato){L[0]=[L[0][0]+" (prezzo rilevato, non confermato)",Math.round(q.p*rp.prezzo)];real=rp.tipo}
+const fk=isF?OIATA[or]+"|"+IATA[d[0]]+"|"+iso(dep)+"|"+iso(ret):null,rp=fk&&RP[fk];let real=null;if(rp&&rp.trovato&&rp.tipo==="date"&&Number.isFinite(Number(rp.prezzo))){L[0]=["Volo A/R · prezzo rilevato, da confermare",Math.round(q.p*rp.prezzo)];real=rp.tipo}
 return{d,L,isF,real,h,hi,or,hl:hot(d,q),tot:L.reduce((a,x)=>a+x[1],0),dep,ret}}
 const fd=x=>x.toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"});
 function inc(r,q){const a=[];
@@ -292,27 +298,27 @@ return `<article class="tk compact-result">${pic(d)}<div class="main">
 <dl><dt>Viaggio</dt><dd>${d[2]==="aereo"?"Volo":"Treno"} da ${ORI[r.or].l}, circa ${dur(d[3])}${r.isF?(r.real?` <span class="tag">prezzo rilevato da confermare</span>`:` <span class="tag warn">stima</span>`):""}</dd>
 <dt>Alloggio (stima)</dt><dd>${r.h.n} <span aria-label="${r.h.s} stelle">${"★".repeat(r.h.s)}</span><a class="hl" href="${hurl(r,q)}" target="_blank" rel="sponsored noopener">Vedi hotel su Klook</a></dd>
 <dt>Date</dt><dd>${fd(r.dep)} – ${fd(r.ret)}, ${q.n} ${q.n>1?"notti":"notte"}</dd>
-<dt>Incluso</dt><dd>${inc(r,q)}</dd><dt>A parte</dt><dd class="mu">${non(r,q)}</dd></dl>${alts(r,q)}
-<div class="bar"><i style="width:${f1}%"></i>${over?`<i class="o" style="left:${f1}%;width:${f2}%"></i>`:""}<b style="left:${bm}%"></b></div>
-<p class="bl">${lbl}</p></div>
-<div class="stub"><div class="price">${eur(r.tot)}</div><div class="pp">Totale stimato</div><div class="pp">${eur(r.tot/q.p)} a persona</div>
-<button type="button" class="expand-card" data-expand="${r.k}" aria-expanded="false">Mostra dettagli ▾</button><button class="buy" data-c="${r.k}">Prenota / verifica</button></div></article>`}
+</dl>${alts(r,q)}
+<div class="bar" aria-label="Copertura stimata del budget"><i style="width:${r.isF&&!r.real?0:f1}%"></i>${over?`<i class="o" style="left:${f1}%;width:${f2}%"></i>`:""}<b style="left:${bm}%"></b></div>
+<p class="bl">${r.isF&&!r.real?"Copertura del budget da verificare: manca la tariffa aerea":lbl}</p></div>
+<div class="stub"><div class="price">${r.isF&&!r.real?"Da verificare":eur(r.tot)}</div><div class="pp">${r.isF&&!r.real?"Volo non ancora rilevato · alloggio stimato":"Totale stimato"}</div><div class="pp">${r.isF&&!r.real?"":eur(r.tot/q.p)+" a persona"}</div>
+<button type="button" class="expand-card" data-expand="${r.k}" aria-expanded="false">Mostra altri dettagli ▾</button><button class="buy" data-c="${r.k}">Prenota / verifica</button></div></article>`}
 let cur=[],Q=null,sel={},lastZ="c",filt={},selM={},searched=false;
-document.addEventListener("click",e=>{const b=e.target.closest("button[data-expand]");if(!b)return;const card=b.closest("article.tk");if(!card)return;const expanded=card.classList.toggle("expanded");b.setAttribute("aria-expanded",String(expanded));b.textContent=expanded?"Riduci dettagli ▴":"Mostra dettagli ▾"});
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-expand]");if(!b)return;const card=b.closest("article.tk");if(!card)return;const expanded=card.classList.toggle("expanded");b.setAttribute("aria-expanded",String(expanded));b.textContent=expanded?"Riduci dettagli ▴":"Mostra altri dettagli ▾"});
 function render(){
 const q=Q=params();const zk=q.zona+q.strut;if(zk!==lastZ){sel={};lastZ=zk}
 if(!searched||!q.b||!q.p||!q.n||!q.ms.length||!q.orig||!q.wk){$("fac").innerHTML="";$("cnt").textContent="";$("h").textContent="Da dove cominciamo";const mi=[!q.b&&"il budget",!q.p&&"le persone",!q.n&&(q.wk==="p"?"date valide":"le notti"),!q.ms.length&&q.wk!=="p"&&"il mese",!q.orig&&"la città di partenza",!q.wk&&"il tipo di date"].filter(Boolean);$("out").innerHTML=`<div class="empty"><h3>Quanto vuoi spendere?</h3><p>${searched?"Mancano ancora: "+mi.join(", ")+".":"Scrivi il tuo budget nella frase qui sopra, completa gli altri campi e premi “Mostra i viaggi”."}</p></div>`;return}
 const os=q.near?[q.orig,...NEAR[q.orig]]:[q.orig];
 let rs=[];D.filter(d=>q.mezzo==="tutti"||d[2]===q.mezzo).forEach(d=>os.forEach(o=>{if(d[0]===o||(d[0]==="Milano"&&["Milano","Bergamo","Torino"].includes(o)))return;const hi=sel[d[0]+o]??0,cs=q.ms.map(m=>{const qq={...q,m},x=calc(d,qq,hi,o);x.q=qq;return x}).sort((a,b)=>a.tot-b.tot),r=cs.find(x=>x.q.m===selM[d[0]+o])||cs[0];r.cs=cs;r.k=d[0]+o;if(!q.near&&!r.real)for(const n of NEAR[q.orig]){reg=false;const t=calc(d,r.q,hi,n).tot+q.p*18;reg=true;if(t<r.tot-10&&(!r.alt||t<r.alt.t))r.alt={n,t,s:r.tot-t}}rs.push(r)}));
-fetchReal();const all=[...rs].sort((a,b)=>a.tot-b.tot);
-rs=rs.filter(r=>r.tot<=q.b*(1+q.tol/100));
+const all=[...rs].sort((a,b)=>a.tot-b.tot);
+rs=rs.filter(r=>r.isF||r.tot<=q.b*(1+q.tol/100));
 const base=rs;
 Object.keys(fx).forEach(k=>{const v=new Set(base.flatMap(fx[k]));if(filt[k])[...filt[k]].forEach(x=>{if(!v.has(x))filt[k].delete(x)})});
 $("fac").innerHTML=Object.keys(fx).map(k=>{const m={};base.forEach(r=>fx[k](r).forEach(v=>m[v]=(m[v]||0)+1));const vs=Object.keys(m);if(vs.length<2)return"";vs.sort((a,b)=>k==="Durata"?O.indexOf(a)-O.indexOf(b):k==="Mese"?MM.indexOf(a)-MM.indexOf(b):a.localeCompare(b));return`<div class="fg"><b>${k}</b>${vs.map(v=>`<button class="chip" aria-pressed="${!!(filt[k]&&filt[k].has(v))}" data-k="${k}" data-v="${v}">${v}<small>${m[v]}</small></button>`).join("")}</div>`}).join("");
 rs=rs.filter(r=>Object.keys(fx).every(k=>!filt[k]||!filt[k].size||fx[k](r).some(x=>filt[k].has(x))));
 const cmp={p:(a,b)=>a.tot-b.tot,t:(a,b)=>a.d[3]-b.d[3]||a.tot-b.tot}[q.ord];
 rs.sort(cmp);cur=rs;
-const inb=rs.filter(r=>r.tot<=q.b),ov=rs.filter(r=>r.tot>q.b);
+const inb=rs.filter(r=>r.isF||r.tot<=q.b),ov=rs.filter(r=>!r.isF&&r.tot>q.b);
 $("h").textContent=`Dove puoi andare con ${eur(q.b)}`;
 $("cnt").textContent=rs.length?`${rs.length} ${rs.length>1?"pacchetti":"pacchetto"}`:"";
 if(!rs.length){const c=all[0];$("out").innerHTML=`<div class="empty"><h3>Nessun pacchetto con questi parametri</h3><p>${c?`Il più economico costa ${eur(c.tot)} (${c.d[0]}). Prova ad alzare il budget, ridurre le notti o allargare lo scostamento, oppure togli qualche filtro.`:"Cambia il mezzo di trasporto."}</p></div>`;return}
@@ -334,9 +340,9 @@ function kiwi(r){const u="https://www.kiwi.com/deep?from="+OIATA[r.or]+"&to="+IA
 function openB(r){
 const q=Q,d=r.d;
 dlb.innerHTML=`<h3>${d[0]}, ${d[1]}</h3><p style="margin:0 0 10px;color:var(--muted)">${fd(r.dep)} – ${fd(r.ret)}, ${q.p} ${q.p>1?"persone":"persona"}</p>
-${r.L.map(x=>`<div class="row"><span>${x[0]}</span><span>${eur(x[1])}</span></div>`).join("")}
-<div class="row t"><span>Totale stimato (non verificato)</span><span>${eur(r.tot)}</span></div>
-<p style="color:var(--muted);font-size:.88rem">Sono stime. ${r.isF?(r.real?"Il prezzo del volo è l’ultimo trovato dalle ricerche recenti e può differire da quello che vedrai su Kiwi.com. ":"")+"Il volo si apre su Kiwi.com con città e date già compilate. ":""}${KID[d[0]]?"Gli hotel si aprono su Klook con date e persone già compilate.":"Gli hotel si aprono su Klook, dove per ora devi inserire di nuovo le date."}${r.isF?"":" Il biglietto del treno va prenotato a parte, presso l’operatore ferroviario."}${q.strut==="h"?" Su Klook, tra i filtri, scegli “Hotel” come tipo di struttura per nascondere ostelli e dormitori.":""}</p>
+${r.L.map((x,i)=>`<div class="row"><span>${x[0]}</span><span>${r.isF&&i===0&&!r.real?"Da verificare":eur(x[1])}</span></div>`).join("")}
+<div class="row t"><span>${r.isF&&!r.real?"Totale: tariffa aerea mancante":"Totale stimato (non verificato)"}</span><span>${r.isF&&!r.real?"Da verificare":eur(r.tot)}</span></div>
+<p style="color:var(--muted);font-size:.88rem">Gli alloggi sono stime. ${r.isF?"Il volo deve essere verificato sul sito del venditore, inclusi bagagli e totale passeggeri. ":""}${KID[d[0]]?"Gli hotel si aprono su Klook con date e persone già compilate.":"Gli hotel si aprono su Klook, dove per ora devi inserire di nuovo le date."}${r.isF?"":" Il biglietto del treno va prenotato a parte, presso l’operatore ferroviario."}${q.strut==="h"?" Su Klook, tra i filtri, scegli “Hotel” come tipo di struttura per nascondere ostelli e dormitori.":""}</p>
 <div class="acts" style="flex-direction:column">${r.isF?`<button type="button" class="go" id="verifyFlight" style="cursor:pointer">Verifica voli e prenotazione</button><div id="liveFlightResult" aria-live="polite" style="font-size:.88rem"></div>`:""}<a class="go" href="${hurl(r,q)}" target="_blank" rel="sponsored noopener">${r.isF?"2. ":""}Scegli l’hotel su Klook</a><button type="button" id="x">Chiudi</button></div>`;
 $("x").onclick=()=>dlg.close();dlg.showModal();
 if(r.isF){const b=$("verifyFlight"),box=$("liveFlightResult");b.onclick=async()=>{
@@ -345,15 +351,15 @@ if(r.isF){const b=$("verifyFlight"),box=$("liveFlightResult");b.onclick=async()=
  b.disabled=true;box.textContent="Ricerca delle offerte per le date selezionate…";
  const request={origine:orig,destinazione:dest,andata:iso(r.dep),ritorno:iso(r.ret),persone:q.p};
  try{const response=await fetch("/api/serpapi-voli",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});const data=await response.json();if(!response.ok)throw Error(data.details||data.error||"Errore API");box.replaceChildren();if(!data.trovato){box.textContent="Nessuna offerta rilevata per questa ricerca.";return}
- const info=document.createElement("p");info.textContent="Prezzo rilevato: tariffa recuperata da Google Flights, da confermare sul sito del venditore. Il totale per tutti i passeggeri resta da verificare.";box.appendChild(info);
+ const info=document.createElement("p");info.textContent="Prezzo rilevato: tariffa recuperata da Google Flights, da confermare sul sito del venditore. Il totale per tutti i passeggeri e le condizioni del bagaglio restano da verificare.";box.appendChild(info);
  const offers=data.offerte.filter(o=>o.booking_token).slice(0,3);
- for(const offer of offers){const row=document.createElement("div");row.style.margin="12px 0";const label=document.createElement("span");label.textContent=offer.prezzoMostrato+" EUR · Prezzo rilevato: tariffa recuperata da Google Flights, da confermare sul sito del venditore · ";row.appendChild(label);const check=document.createElement("button");check.type="button";check.textContent="Verifica prenotazione";row.appendChild(check);const details=document.createElement("div");row.appendChild(details);box.appendChild(row);
+ for(const offer of offers){const row=document.createElement("div");row.style.margin="12px 0";const label=document.createElement("span");label.textContent=offer.prezzoMostrato+" EUR · Prezzo rilevato: tariffa recuperata da Google Flights, da confermare sul sito del venditore · ";row.appendChild(label);const check=document.createElement("button");check.type="button";check.textContent="Continua al venditore";row.appendChild(check);const details=document.createElement("div");row.appendChild(details);box.appendChild(row);
  check.onclick=async()=>{check.disabled=true;details.textContent="Verifica in corso…";try{const resp=await fetch("/api/serpapi-prenotazione",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...request,booking_token:offer.booking_token})});const j=await resp.json();if(!resp.ok)throw Error(j.details||j.error||"Errore");details.replaceChildren();if(!j.opzioni?.length){details.textContent="Nessuna opzione disponibile";return}
  j.opzioni.slice(0,5).forEach((o,i)=>{
  const line=document.createElement("div");line.style.cssText="padding:12px 0;border-top:1px solid #dbe3ee";
  const title=document.createElement("p");title.textContent=o.fornitore+" · Prezzo rilevato: "+(o.prezzo??"non disponibile")+" "+(o.valuta||"")+" (da confermare sul sito del venditore)";line.appendChild(title);
- if(o.linkDiretto){const a=document.createElement("a");a.href=o.linkDiretto;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Prenota il volo · Apri offerta";a.className="go";line.appendChild(a)}
- else if(o.richiedeInvioPOST){const form=document.createElement("form");form.method="POST";form.action="/api/serpapi-trasferimento";form.target="_blank";Object.entries({...request,booking_token:offer.booking_token,option_index:i}).forEach(([k,v])=>{const inp=document.createElement("input");inp.type="hidden";inp.name=k;inp.value=String(v);form.appendChild(inp)});const go=document.createElement("button");go.type="submit";go.textContent="Prenota il volo · Continua al venditore";go.className="go";form.appendChild(go);line.appendChild(form)}
+ if(o.linkDiretto){const a=document.createElement("a");a.href=o.linkDiretto;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Continua al venditore";a.className="go";line.appendChild(a)}
+ else if(o.richiedeInvioPOST){const form=document.createElement("form");form.method="POST";form.action="/api/serpapi-trasferimento";form.target="_blank";Object.entries({...request,booking_token:offer.booking_token,option_index:i}).forEach(([k,v])=>{const inp=document.createElement("input");inp.type="hidden";inp.name=k;inp.value=String(v);form.appendChild(inp)});const go=document.createElement("button");go.type="submit";go.textContent="Continua al venditore";go.className="go";form.appendChild(go);line.appendChild(form)}
  else {const fallback=document.createElement("a");const q="Voli da "+request.origine+" a "+request.destinazione+" andata "+request.andata+" ritorno "+request.ritorno+" "+request.persone+" adulti";fallback.href="https://www.google.com/travel/flights?hl=it&curr=EUR&q="+encodeURIComponent(q);fallback.target="_blank";fallback.rel="noopener noreferrer";fallback.textContent="Cerca questo volo su Google Flights";fallback.className="go";line.appendChild(fallback);const warning=document.createElement("small");warning.textContent="Ricerca alternativa: verifica date, passeggeri e prezzo. Non è garantita la stessa offerta né la precompilazione.";line.appendChild(warning)}
  details.appendChild(line)
  })}catch(e){details.textContent="Verifica non riuscita: "+e.message}finally{check.disabled=false}};
@@ -363,6 +369,27 @@ if(r.isF){const b=$("verifyFlight"),box=$("liveFlightResult");b.onclick=async()=
 }
 render();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+(function(){
+ const photos=[...document.querySelectorAll('.hbg img.sl')];
+ if(!photos.length)return;
+ let active=0;
+ photos.forEach((img,i)=>{
+   img.classList.toggle('hero-active',i===0);
+   img.addEventListener('error',()=>{
+     img.classList.remove('hero-active');
+     if(i===active){const next=photos.findIndex((p,j)=>j!==i&&p.complete&&p.naturalWidth>0);if(next>=0){active=next;photos[next].classList.add('hero-active')}}
+   });
+ });
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ setInterval(()=>{
+   const available=photos.filter(p=>p.complete&&p.naturalWidth>0);
+   if(available.length<2)return;
+   const current=photos[active];const at=available.indexOf(current);
+   const next=available[(at+1+available.length)%available.length];
+   current.classList.remove('hero-active');next.classList.add('hero-active');active=photos.indexOf(next);
+ },6500);
+})();
 </script>
 </body>
 </html>
