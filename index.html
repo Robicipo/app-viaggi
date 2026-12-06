@@ -294,14 +294,14 @@ const f1=Math.min(r.tot,q.b)/max*100,f2=over?(r.tot-q.b)/max*100:0;
 const lbl=over?`${eur(r.tot-q.b)} oltre il budget (+${((r.tot/q.b-1)*100).toFixed(1).replace(".",",")}%)`:`Usa il ${Math.round(r.tot/q.b*100)}% del budget`;
 const d=r.d,st="★".repeat(d[7]);
 return `<article class="tk compact-result">${pic(d)}<div class="main">
-<div class="top"><h3>${d[0]}</h3><span class="c">${d[1]}</span><span class="tag${over?" warn":""}">${over?"Stima oltre il budget":"Stima nel budget"}</span></div>
+<div class="top"><h3>${d[0]}</h3><span class="c">${d[1]}</span><span class="tag${over?" warn":""}">${r.isF&&!r.real?"Budget da verificare":over?"Stima oltre il budget":"Stima nel budget"}</span></div>
 <dl><dt>Viaggio</dt><dd>${d[2]==="aereo"?"Volo":"Treno"} da ${ORI[r.or].l}, circa ${dur(d[3])}${r.isF?(r.real?` <span class="tag">prezzo rilevato da confermare</span>`:` <span class="tag warn">stima</span>`):""}</dd>
 <dt>Alloggio (stima)</dt><dd>${r.h.n} <span aria-label="${r.h.s} stelle">${"★".repeat(r.h.s)}</span><a class="hl" href="${hurl(r,q)}" target="_blank" rel="sponsored noopener">Vedi hotel su Klook</a></dd>
 <dt>Date</dt><dd>${fd(r.dep)} – ${fd(r.ret)}, ${q.n} ${q.n>1?"notti":"notte"}</dd>
 </dl>${alts(r,q)}
-<div class="bar" aria-label="Copertura stimata del budget"><i style="width:${f1}%"></i>${over?`<i class="o" style="left:${f1}%;width:${f2}%"></i>`:""}<b style="left:${bm}%"></b></div>
-<p class="bl">Copertura stimata: ${lbl}</p></div>
-<div class="stub"><div class="price">${eur(r.tot)}</div><div class="pp">Totale stimato · non verificato</div><div class="pp">${eur(r.tot/q.p)} a persona (stima)</div>
+<div class="bar" aria-label="Copertura stimata del budget"><i style="width:${r.isF&&!r.real?0:f1}%"></i>${over?`<i class="o" style="left:${f1}%;width:${f2}%"></i>`:""}<b style="left:${bm}%"></b></div>
+<p class="bl">${r.isF&&!r.real?"Copertura del budget da calcolare":`Copertura indicativa: ${lbl}`}</p></div>
+<div class="stub"><div class="price">${r.isF&&!r.real?"Da calcolare":eur(r.tot)}</div><div class="pp">${r.isF&&!r.real?"Volo da rilevare + alloggio stimato":"Totale indicativo · da confermare"}</div><div class="pp">${r.isF&&!r.real?"Prezzo volo non ancora rilevato":eur(r.tot/q.p)+" a persona"}</div>
 <button type="button" class="expand-card" data-expand="${r.k}" aria-expanded="false">Mostra altri dettagli ▾</button><button class="buy" data-c="${r.k}">Prenota / verifica</button></div></article>`}
 let cur=[],Q=null,sel={},lastZ="c",filt={},selM={},searched=false;
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-expand]");if(!b)return;const card=b.closest("article.tk");if(!card)return;const expanded=card.classList.toggle("expanded");b.setAttribute("aria-expanded",String(expanded));b.textContent=expanded?"Riduci dettagli ▴":"Mostra altri dettagli ▾"});
@@ -340,8 +340,8 @@ function kiwi(r){const u="https://www.kiwi.com/deep?from="+OIATA[r.or]+"&to="+IA
 function openB(r){
 const q=Q,d=r.d;
 dlb.innerHTML=`<h3>${d[0]}, ${d[1]}</h3><p style="margin:0 0 10px;color:var(--muted)">${fd(r.dep)} – ${fd(r.ret)}, ${q.p} ${q.p>1?"persone":"persona"}</p>
-${r.L.map((x,i)=>`<div class="row"><span>${x[0]}</span><span>${r.isF&&i===0&&!r.real?"Da verificare":eur(x[1])}</span></div>`).join("")}
-<div class="row t"><span>Totale stimato (non verificato)</span><span>${eur(r.tot)}</span></div>
+${r.L.map((x,i)=>`<div class="row"><span>${x[0]}</span><span>${r.isF&&i===0&&!r.real?"Da rilevare":eur(x[1])}</span></div>`).join("")}
+<div class="row t"><span>${r.isF&&!r.real?"Totale da calcolare":"Totale indicativo (da confermare)"}</span><span>${r.isF&&!r.real?"In attesa del volo":eur(r.tot)}</span></div>
 <p style="color:var(--muted);font-size:.88rem">Gli alloggi sono stime. ${r.isF?"Il volo deve essere verificato sul sito del venditore, inclusi bagagli e totale passeggeri. ":""}${KID[d[0]]?"Gli hotel si aprono su Klook con date e persone già compilate.":"Gli hotel si aprono su Klook, dove per ora devi inserire di nuovo le date."}${r.isF?"":" Il biglietto del treno va prenotato a parte, presso l’operatore ferroviario."}${q.strut==="h"?" Su Klook, tra i filtri, scegli “Hotel” come tipo di struttura per nascondere ostelli e dormitori.":""}</p>
 <div class="acts" style="flex-direction:column">${r.isF?`<button type="button" class="go" id="verifyFlight" style="cursor:pointer">Verifica voli e prenotazione</button><div id="liveFlightResult" aria-live="polite" style="font-size:.88rem"></div>`:""}<a class="go" href="${hurl(r,q)}" target="_blank" rel="sponsored noopener">${r.isF?"2. ":""}Scegli l’hotel su Klook</a><button type="button" id="x">Chiudi</button></div>`;
 $("x").onclick=()=>dlg.close();dlg.showModal();
@@ -351,9 +351,32 @@ if(r.isF){const b=$("verifyFlight"),box=$("liveFlightResult");b.onclick=async()=
  b.disabled=true;box.textContent="Ricerca delle offerte per le date selezionate…";
  const request={origine:orig,destinazione:dest,andata:iso(r.dep),ritorno:iso(r.ret),persone:q.p};
  try{const response=await fetch("/api/serpapi-voli",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});const data=await response.json();if(!response.ok)throw Error(data.details||data.error||"Errore API");box.replaceChildren();if(!data.trovato){box.textContent="Nessuna offerta rilevata per questa ricerca.";return}
- const info=document.createElement("p");info.textContent="Prezzo rilevato: tariffa recuperata da Google Flights, da confermare sul sito del venditore. Il totale per tutti i passeggeri e le condizioni del bagaglio restano da verificare.";box.appendChild(info);
+ const info=document.createElement("p");info.textContent="Prezzo rilevato: tariffa recuperata da Google Flights, da confermare sul sito del venditore. La tariffa mostrata è per adulto. Bagaglio e importo finale sono da verificare sul sito del venditore.";box.appendChild(info);
+ // Use the cheapest valid observed fare per adult for the selected dates.
+ // Never use a static route estimate as the observed flight price.
+ const validFares=(data.offerte||[]).map(o=>Number(o.prezzoMostrato)).filter(v=>Number.isFinite(v)&&v>0);
+ if(validFares.length){
+   const perAdult=Math.min(...validFares);
+   const flightTotal=Math.round(perAdult*q.p*100)/100;
+   const key=OIATA[r.or]+"|"+IATA[r.d[0]]+"|"+iso(r.dep)+"|"+iso(r.ret);
+   RP[key]={trovato:true,tipo:"date",prezzo:perAdult};
+   const updated=calc(r.d,{...q,m:r.q?.m??q.ms[0]},r.hi,r.or);
+   // Rebuild cards and budget bars using the same stored quote.
+   render();
+   // Refresh the open modal summary in place without closing it or losing booking buttons.
+   const rows=[...dlb.querySelectorAll('.row')];
+   if(rows.length){
+     const first=rows[0];first.querySelector('span:first-child').textContent='Volo A/R · prezzo rilevato da confermare ('+q.p+' adulti)';
+     first.querySelector('span:last-child').textContent=eur(flightTotal);
+     const total=dlb.querySelector('.row.t');
+     if(total){total.querySelector('span:first-child').textContent='Totale indicativo: volo rilevato + alloggio stimato';total.querySelector('span:last-child').textContent=eur(updated.tot)}
+   }
+   const summary=document.createElement('p');summary.style.fontWeight='700';
+   summary.textContent='Volo A/R: '+eur(perAdult)+' per adulto × '+q.p+' = '+eur(flightTotal)+'. Totale viaggio indicativo: '+eur(updated.tot)+' (alloggio stimato). Prezzo e bagaglio da confermare sul venditore.';
+   box.appendChild(summary);
+ }
  const offers=data.offerte.filter(o=>o.booking_token).slice(0,3);
- for(const offer of offers){const row=document.createElement("div");row.style.margin="12px 0";const label=document.createElement("span");label.textContent=offer.prezzoMostrato+" EUR · Prezzo rilevato: tariffa recuperata da Google Flights, da confermare sul sito del venditore · ";row.appendChild(label);const check=document.createElement("button");check.type="button";check.textContent="Continua al venditore";row.appendChild(check);const details=document.createElement("div");row.appendChild(details);box.appendChild(row);
+ for(const offer of offers){const row=document.createElement("div");row.style.margin="12px 0";const label=document.createElement("span");label.textContent=eur(Number(offer.prezzoMostrato))+" per adulto × "+q.p+" = "+eur(Number(offer.prezzoMostrato)*q.p)+" A/R indicativi · da confermare sul venditore · ";row.appendChild(label);const check=document.createElement("button");check.type="button";check.textContent="Continua al venditore";row.appendChild(check);const details=document.createElement("div");row.appendChild(details);box.appendChild(row);
  check.onclick=async()=>{check.disabled=true;details.textContent="Verifica in corso…";try{const resp=await fetch("/api/serpapi-prenotazione",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...request,booking_token:offer.booking_token})});const j=await resp.json();if(!resp.ok)throw Error(j.details||j.error||"Errore");details.replaceChildren();if(!j.opzioni?.length){details.textContent="Nessuna opzione disponibile";return}
  j.opzioni.slice(0,5).forEach((o,i)=>{
  const line=document.createElement("div");line.style.cssText="padding:12px 0;border-top:1px solid #dbe3ee";
