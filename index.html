@@ -124,6 +124,16 @@ dialog::backdrop{background:rgba(8,16,28,.6)}
 @keyframes budgetripPhotos{0%,22%{opacity:1}25%,97%{opacity:0}100%{opacity:1}}
 @media(max-width:760px){.hbg img.sl{object-position:65% center}}
 @media(prefers-reduced-motion:reduce){.hbg img.sl{animation:none!important;opacity:0}.hbg img.sl:first-of-type{opacity:1}}
+
+/* Same visual structure as the original .tk destination cards */
+#flightCatalog{display:block;margin:18px 0}
+#flightCatalog>h2,#flightCatalog>p{margin:0 0 12px}
+#flightCatalog .tk{margin-bottom:14px}
+#flightCatalog .flight-status{font-size:.86rem;color:var(--muted);margin:8px 0}
+#flightCatalog .flight-details{font-size:.88rem;overflow-wrap:anywhere}
+#flightCatalog .stub .price{font-size:1.1rem;line-height:1.2}
+#flightCatalog .stub .pp{font-size:.8rem}
+#flightCatalog .flight-details button{max-width:100%}
 </style>
 </head>
 <body>
@@ -354,16 +364,17 @@ function showFlightCatalog(){
  const box=document.getElementById("flightCatalog");if(!box)return;box.replaceChildren();
  const q=params();if(!searched||!q.orig||!q.ms.length||!q.p||!q.n||q.mezzo==="treno")return;
  const origin=AIRPORTS_ALL[q.orig];if(!origin)return;
- const title=document.createElement("h2");title.textContent="Voli per tutte le destinazioni";box.appendChild(title);
- const notice=document.createElement("p");notice.textContent="Tutte le destinazioni sono consultabili in aereo. Premi Verifica prezzo su ciascuna città: il costo viene recuperato da Google Flights per date e passeggeri selezionati, mai stimato. Ogni verifica utilizza almeno 2 ricerche SerpApi. I prezzi degli alloggi rimangono stime separate.";box.appendChild(notice);
+ const title=document.createElement("h2");title.textContent="Destinazioni in aereo";box.appendChild(title);
+ const notice=document.createElement("p");notice.textContent="Scegli una destinazione e verifica il volo A/R per le tue date. Prezzi degli alloggi: stime.";box.appendChild(notice);
  const serial=++flightSearchSerial;
  const destinations=[...new Map(D.map(d=>[d[0],d])).values()].filter(d=>d[0]!==q.orig&&AIRPORTS_ALL[d[0]]&&AIRPORTS_ALL[d[0]]!==origin);
  destinations.forEach(d=>{
-  const city=d[0], card=document.createElement("article");card.className="tk";card.style.cssText="padding:18px;margin:14px 0;display:block";
-  const heading=document.createElement("h3");heading.textContent=city+", "+d[1]+" · Aereo";card.appendChild(heading);
-  const status=document.createElement("p");status.textContent="Volo A/R: prezzo non ancora rilevato";card.appendChild(status);
-  const button=document.createElement("button");button.type="button";button.className="buy";button.textContent="Verifica prezzo del volo";card.appendChild(button);
-  const details=document.createElement("div");card.appendChild(details);
+  const city=d[0], card=document.createElement("article");card.className="tk";
+  card.innerHTML=pic(d)+`<div class="main"><div class="top"><h3>${city}</h3><span class="c">${d[1]}</span><span class="tag">Aereo</span></div><dl><dt>Viaggio</dt><dd>Volo andata e ritorno</dd><dt>Alloggio</dt><dd>Stima, da verificare su Klook</dd><dt>Prezzo volo</dt><dd>Da rilevare per le date selezionate</dd></dl></div><div class="stub"><div class="price">Da verificare</div><div class="pp">Nessun prezzo inventato</div></div>`;
+  const main=card.querySelector(".main"),stub=card.querySelector(".stub");
+  const status=document.createElement("p");status.className="flight-status";status.textContent="Volo A/R: prezzo non ancora rilevato";main.appendChild(status);
+  const button=document.createElement("button");button.type="button";button.className="buy";button.textContent="Verifica prezzo del volo";stub.appendChild(button);
+  const details=document.createElement("div");details.className="flight-details";main.appendChild(details);
   button.addEventListener("click",async()=>{
    const current=params();const originCode=AIRPORTS_ALL[current.orig];if(!originCode){status.textContent="Aeroporto di partenza non disponibile";return}
    const template=calc(d,{...current,m:current.ms[0]},0,current.orig);
