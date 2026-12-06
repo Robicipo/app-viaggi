@@ -101,22 +101,22 @@ dialog::backdrop{background:rgba(8,16,28,.6)}
 <body>
 <header class="hx"><div class="hbg"><svg class="art" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1546A8"/><stop offset=".55" stop-color="#5C9BF2"/><stop offset="1" stop-color="#FFD9A0"/></linearGradient></defs><rect width="1200" height="560" fill="url(#sk)"/><circle cx="900" cy="360" r="78" fill="#FFD23F" opacity=".92"/><ellipse cx="260" cy="150" rx="110" ry="22" fill="#fff" opacity=".3"/><ellipse cx="760" cy="95" rx="140" ry="24" fill="#fff" opacity=".25"/><path transform="translate(740 -120)" d="M180 250l120-44-70 84-18-30z" fill="#fff" opacity=".95"/><path d="M0 430Q150 400 300 430T600 430T900 430T1200 430V560H0Z" fill="#0F3F96" opacity=".5"/><path d="M0 475Q150 445 300 475T600 475T900 475T1200 475V560H0Z" fill="#0B2E6E" opacity=".7"/></svg><img class="sl" style="--i:0" src="foto-hero-1.jpg" alt="" onerror="this.remove()"><img class="sl" style="--i:1" src="foto-hero-2.jpg" alt="" onerror="this.remove()"><img class="sl" style="--i:2" src="foto-hero-3.jpg" alt="" onerror="this.remove()"><img class="sl" style="--i:3" src="foto-hero-4.jpg" alt="" onerror="this.remove()"></div>
 <div class="hin"><div class="logo"><svg class="lg" viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><rect x="1.5" y="1.5" width="61" height="61" rx="16" fill="#FFD23F" stroke="#fff" stroke-width="3"/><path transform="translate(32 32) rotate(45) scale(0.8) translate(-32 -32)" d="M32 5C34 5 35 8 35 12L35 25 58 39 58 44 35 36 35 48 43 54 43 58 32 55 21 58 21 54 29 48 29 36 6 44 6 39 29 25 29 12C29 8 30 5 32 5Z" fill="#1D5FD1"/></svg><span>Budge<em>trip</em></span></div>
-<h1>Dove vai con il tuo budget?</h1>
-<p class="sub">Dimmi quanto vuoi spendere: ti mostro dove puoi andare, con trasporto e hotel.</p>
+<h1>Hai un budget? Noi abbiamo il viaggio.</h1>
+<p class="sub">Il mondo è pieno di posti che non hai ancora scoperto. Scegli il tuo budget e trova il tuo prossimo viaggio, volo e soggiorno inclusi.</p>
 <div class="card"><div class="fgrid">
-<label class="f">Il tuo budget in euro<input id="budget" type="number" inputmode="numeric" placeholder="es. 500" min="50" max="20000"></label>
-<label class="f">Alloggio<select id="strut"><option value="h" selected>Solo hotel</option><option value="a">Anche ostelli</option></select></label>
-<label class="f">Persone<input id="pers" type="number" inputmode="numeric" placeholder="es. 2" min="1" max="8"></label>
-<label class="f np">Notti<input id="notti" type="number" inputmode="numeric" placeholder="es. 3" min="1" max="14"></label>
-<label class="f">Parti da<select id="orig"></select></label>
-<div class="f np"><span>Mesi</span><details class="mbox"><summary id="msum">Scegli i mesi</summary><div class="mgrid" id="mese"></div></details></div>
-<label class="f">Date<select id="wk"><option value="" disabled selected>scegli</option><option value="w">Includi sabato e domenica</option><option value="f">Date libere</option><option value="p">Date precise</option></select></label>
+<label class="f">Quanto vuoi spendere?<input id="budget" type="number" inputmode="numeric" placeholder="es. 500" min="50" max="20000"></label>
+<label class="f" >Dove vuoi dormire?<select id="strut"><option value="h" selected>Solo hotel</option><option value="a">Anche ostelli</option></select></label>
+<label class="f" >Viaggiatori<input id="pers" type="number" inputmode="numeric" placeholder="es. 2" min="1" max="8"></label>
+<label class="f np" >Quante notti?<input id="notti" type="number" inputmode="numeric" placeholder="es. 3" min="1" max="14"></label>
+<label class="f" >Da dove parti?<select id="orig"></select></label>
+<div class="f np"><span>Quando vuoi partire?</span><details class="mbox"><summary id="msum">Scegli i mesi</summary><div class="mgrid" id="mese"></div></details></div>
+<label class="f" >Hai già delle date?<select id="wk"><option value="" disabled selected>scegli</option><option value="w">Includi sabato e domenica</option><option value="f">Date libere</option><option value="p">Date precise</option></select></label>
 <label class="f pp" hidden>Dal<input id="dal" type="date"></label>
 <label class="f pp" hidden>Al<input id="al" type="date"></label>
-<label class="f">Posso spendere in più<span class="tw"><select id="tol" aria-label="Scostamento dal budget">
+<label class="f" >Budget flessibile<span class="tw"><select id="tol" aria-label="Scostamento dal budget">
 <option value="0">0%</option><option value="5">5%</option><option value="10" selected>10%</option><option value="15">15%</option><option value="20">20%</option><option value="30">30%</option>
 </select></span></label>
-<button id="go" class="gobtn" type="button">Mostra i viaggi</button>
+<button id="go" class="gobtn" type="button">Scopri i tuoi viaggi ✈️</button>
 </div></div></div></header>
 <div class="wrap">
 <h2 class="pz">Personalizza la ricerca</h2>
@@ -283,13 +283,19 @@ const IATA={Lisbona:"LIS",Porto:"OPO",Barcellona:"BCN",Valencia:"VLC",Madrid:"MA
 const OIATA={Milano:"MIL",Bergamo:"BGY",Torino:"TRN",Bologna:"BLQ",Venezia:"VCE",Roma:"ROM",Napoli:"NAP"};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function kiwi(r){const u="https://www.kiwi.com/deep?from="+OIATA[r.or]+"&to="+IATA[r.d[0]]+"&departure="+iso(r.dep)+"&return="+iso(r.ret);return "https://c111.travelpayouts.com/click?shmarker=815572.volo&promo_id=3791&source_type=customlink&type=click&custom_url="+encodeURIComponent(u)}
+// Link di ricerca: il sito esterno puo ignorare i parametri non documentati.
+function railSearch(r,q,provider){
+ const base=provider==='trainline'?'https://www.thetrainline.com/it':'https://www.trenitalia.com/it.html';
+ const params=new URLSearchParams({origin:r.or,destination:r.d[0],outwardDate:iso(r.dep),returnDate:iso(r.ret),adults:String(q.p),journeySearchType:'return'});
+ return base+'?'+params.toString();
+}
 function openB(r){
 const q=Q,d=r.d;
 dlb.innerHTML=`<h3>${d[0]}, ${d[1]}</h3><p style="margin:0 0 10px;color:var(--muted)">${fd(r.dep)} – ${fd(r.ret)}, ${q.p} ${q.p>1?"persone":"persona"}</p>
 ${r.L.map(x=>`<div class="row"><span>${x[0]}</span><span>${eur(x[1])}</span></div>`).join("")}
 <div class="row t"><span>Totale indicativo</span><span>${eur(r.tot)}</span></div>
-<p style="color:var(--muted);font-size:.88rem">Sono stime. ${r.isF?(r.real?"Il prezzo del volo è l’ultimo trovato dalle ricerche recenti e può differire da quello che vedrai su Kiwi.com. ":"")+"Il volo si apre su Kiwi.com con città e date già compilate. ":""}${KID[d[0]]?"Gli hotel si aprono su Klook con date e persone già compilate.":"Gli hotel si aprono su Klook, dove per ora devi inserire di nuovo le date."}${r.isF?"":" Il biglietto del treno va prenotato a parte, presso l’operatore ferroviario."}${q.strut==="h"?" Su Klook, tra i filtri, scegli “Hotel” come tipo di struttura per nascondere ostelli e dormitori.":""}</p>
-<div class="acts" style="flex-direction:column">${r.isF?`<a class="go" href="${kiwi(r)}" target="_blank" rel="sponsored noopener">1. Cerca il volo su Kiwi.com</a>`:""}<a class="go" href="${hurl(r,q)}" target="_blank" rel="sponsored noopener">${r.isF?"2. ":""}Scegli l’hotel su Klook</a><button type="button" id="x">Chiudi</button></div>`;
+<p style="color:var(--muted);font-size:.88rem">Sono stime. ${r.isF?(r.real?"Il prezzo del volo è l’ultimo trovato dalle ricerche recenti e può differire da quello che vedrai su Kiwi.com. ":"")+"Il volo si apre su Kiwi.com con città e date già compilate. ":""}${KID[d[0]]?"Gli hotel si aprono su Klook con date e persone già compilate.":"Gli hotel si aprono su Klook, dove per ora devi inserire di nuovo le date."}${r.isF?"":" Per il treno trovi i collegamenti ai portali ferroviari: verifica che città, date e passeggeri siano stati recepiti prima di acquistare, perché i portali potrebbero non supportare la precompilazione tramite link."}${q.strut==="h"?" Su Klook, tra i filtri, scegli “Hotel” come tipo di struttura per nascondere ostelli e dormitori.":""}</p>
+<div class="acts" style="flex-direction:column">${r.isF?`<a class="go" href="${kiwi(r)}" target="_blank" rel="sponsored noopener">1. Cerca il volo su Kiwi.com</a>`:""}${!r.isF?`<a class="go" href="${railSearch(r,q,'trainline')}" target="_blank" rel="noopener">1. Cerca il treno su Trainline</a><a class="go" href="${railSearch(r,q,'trenitalia')}" target="_blank" rel="noopener">Alternativa: Trenitalia</a><p style="font-size:.82rem;color:var(--muted);margin:0">Ricerca richiesta: ${r.or} → ${d[0]}, ${iso(r.dep)} / ${iso(r.ret)}, ${q.p} passeggeri. Controlla i dati sul sito ferroviario prima di prenotare.</p>`:''}<a class="go" href="${hurl(r,q)}" target="_blank" rel="sponsored noopener">2. Scegli l’hotel su Klook</a><button type="button" id="x">Chiudi</button></div>`;
 $("x").onclick=()=>dlg.close();dlg.showModal()}
 render();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));

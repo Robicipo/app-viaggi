@@ -1,0 +1,1 @@
+Caricare i file nella stessa cartella di index.html. I link ferroviari trasmettono i dati in query string, ma la precompilazione sui siti esterni NON e verificata e puo non funzionare. Conservare gli altri file esistenti del repository (API, configurazioni, sw.js). Non sostituire l intero repository con questo ZIP.
